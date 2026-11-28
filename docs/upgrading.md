@@ -14,7 +14,9 @@ curl --fail http://localhost:8080/healthz
 docker compose exec --user 10001 photodrop photodrop version
 ```
 
-Use the same overlays throughout. Check logs privately, sign in, verify an existing
+Use the same overlays throughout. An override file that sets its own `image:`
+wins over `PHOTODROP_IMAGE`; the [deployment audit](troubleshooting.md#audit-the-whole-deployment)
+catches that and a container that wasn't recreated. Check logs privately, sign in, verify an existing
 event/public link/counts, then test upload/export. Startup validates checksums and
 applies new migrations transactionally.
 
