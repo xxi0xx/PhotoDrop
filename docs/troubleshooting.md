@@ -4,7 +4,39 @@ For SSO failures, see [OIDC troubleshooting](oidc.md). Provider outages affect n
 SSO sign-ins only; existing local sessions, password fallback when enabled, and
 guest uploads remain independent. Do not share callback URLs or provider tokens.
 
-Start with safe diagnostics:
+## Audit the whole deployment
+
+[`scripts/audit-deployment.sh`](../scripts/audit-deployment.sh) checks a running
+deployment end to end and prints names and verdicts, never values, so its report
+is safe to share. Copy it to the server, read it, and run it from the folder that
+holds your Compose files and `.env`:
+
+```sh
+sh audit-deployment.sh             # --offline skips the identity provider, Immich, GitHub and public URL checks
+```
+
+It only reads. It checks:
+
+- **`.env`:** mode, duplicate keys (the last one wins), commented-out settings and
+  names PhotoDrop doesn't read.
+- **Compose files:** which files `COMPOSE_FILE` loads, override files that hard-code
+  `image:` (an unloaded one too), and settings in `.env` that never reach the app.
+- **Container:** whether it's out of date with the files, health, image and
+  reported version, and the UID it runs as.
+- **Settings:** sign-in, the identity provider's discovery document, and trusted
+  proxies.
+- **Secrets key:** owner, mode and length, and that it lives outside `/data`.
+- **Immich targets:** version, OAuth, and the configured key's permissions, checked
+  from inside the container.
+- **Data and logs:** data folder ownership and free space, the startup log, and the
+  public `/healthz`.
+
+Exit status 1 means at least one `[FAIL]`. Run it with `sudo` if host-side file
+checks report that they couldn't read a file.
+
+## Safe diagnostics
+
+Start with these commands:
 
 ```sh
 docker compose ps
